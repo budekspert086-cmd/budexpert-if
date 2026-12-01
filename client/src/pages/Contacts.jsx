@@ -111,15 +111,15 @@ export default function Contacts(){
               </div>
               <a
                 className='mt-2 inline-flex items-center justify-center underline decoration-dotted hover:text-black text-sm'
-                href='tel:+380980095577'
+                href='tel:+380988954949'
                 onClick={() => {
                   try {
                     window.dataLayer = window.dataLayer || []
-                    window.dataLayer.push({ event: 'click_phone', phone_number: '+380980095577', location: 'contacts' })
+                    window.dataLayer.push({ event: 'click_phone', phone_number: '+380988954949', location: 'contacts' })
                   } catch {}
                 }}
               >
-                +38 (098) 009-55-77
+                +38 (098) 895-49-49
               </a>
               <div className='mt-2 text-xs text-gray-600'>Дзвінки приймаємо у робочі години.</div>
             </div>

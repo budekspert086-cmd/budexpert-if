@@ -33,6 +33,26 @@ import {
 import { FiEdit2, FiPlus, FiX, FiCheckCircle, FiAlertTriangle, FiEye, FiTrash2, FiRefreshCcw, FiMaximize2, FiMinimize2, FiSearch, FiCheck, FiArrowUp, FiArrowDown } from 'react-icons/fi'
 import ProductCard from '../components/ProductCard'
 
+function SectionStatusRow({ section, label, columns, status, onRetry }) {
+  return (
+    <tr>
+      <td colSpan={columns} className='px-3 py-8 text-center'>
+        {status.loading ? (
+          <div role='status' className='flex items-center justify-center gap-3 text-gray-600' data-testid={`admin-${section}-loading`}>
+            <span aria-hidden='true' className='h-5 w-5 shrink-0 rounded-full border-2 border-gray-200 border-t-red-600 motion-safe:animate-spin' />
+            <span>Завантаження {label}…</span>
+          </div>
+        ) : (
+          <div role='alert' className='space-y-3 text-red-700' data-testid={`admin-${section}-error`}>
+            <p>Не вдалося завантажити {label}. Перевірте з’єднання та спробуйте ще раз.</p>
+            <button type='button' className={adminButtonStyles.secondary} onClick={onRetry}>Спробувати ще раз</button>
+          </div>
+        )}
+      </td>
+    </tr>
+  )
+}
+
 export default function AdminPanel(){
   const navigate = useNavigate()
   const [products, setProducts] = useState([])
@@ -40,6 +60,34 @@ export default function AdminPanel(){
   const [orders, setOrders] = useState([])
   const [promos, setPromos] = useState([])
   const [leads, setLeads] = useState([])
+  const [sectionStatus, setSectionStatus] = useState({
+    orders: { loading: true, error: false },
+    leads: { loading: true, error: false },
+    promos: { loading: true, error: false },
+  })
+  const sectionRequests = useRef({})
+
+  function loadSection(section) {
+    if (sectionRequests.current[section]) return sectionRequests.current[section]
+    const sources = { orders: [getOrders, setOrders], leads: [getLeads, setLeads], promos: [getPromos, setPromos] }
+    const [fetchData, setData] = sources[section]
+    setSectionStatus(current => ({ ...current, [section]: { loading: true, error: false } }))
+    const request = (async () => {
+      try {
+        const data = await fetchData()
+        setData(Array.isArray(data) ? data : [])
+        setSectionStatus(current => ({ ...current, [section]: { loading: false, error: false } }))
+        return true
+      } catch {
+        setSectionStatus(current => ({ ...current, [section]: { loading: false, error: true } }))
+        return false
+      } finally {
+        delete sectionRequests.current[section]
+      }
+    })()
+    sectionRequests.current[section] = request
+    return request
+  }
   const [bannerImages, setBannerImages] = useState([])
   const [bannerOpen, setBannerOpen] = useState(false)
   const [bannerSaving, setBannerSaving] = useState(false)
@@ -544,12 +592,13 @@ export default function AdminPanel(){
   async function loadAll(){
     setLoadingAll(true)
     try {
-      const [pRes, cRes, oRes, lRes, bRes] = await Promise.allSettled([
+      const [pRes, cRes, bRes] = await Promise.allSettled([
         getAdminCatalog(),
         getCategories(),
-        getOrders(),
-        getLeads(),
         getBanner('home'),
+        loadSection('orders'),
+        loadSection('leads'),
+        loadSection('promos'),
       ])
 
       if (pRes.status === 'fulfilled') {
@@ -561,10 +610,6 @@ export default function AdminPanel(){
       }
       if (cRes.status === 'fulfilled') setCategories(cRes.value)
       else showToast(getErrMsg(cRes.reason), 'error')
-      if (oRes.status === 'fulfilled') setOrders(oRes.value)
-      else showToast(getErrMsg(oRes.reason), 'error')
-      if (lRes.status === 'fulfilled') setLeads(lRes.value)
-      else showToast(getErrMsg(lRes.reason), 'error')
       if (bRes.status === 'fulfilled') {
         const imgs = Array.isArray(bRes.value?.images) ? bRes.value.images : []
         setBannerImages(imgs)
@@ -572,12 +617,6 @@ export default function AdminPanel(){
         showToast(getErrMsg(bRes.reason), 'error')
       }
 
-      try {
-        const ps = await getPromos()
-        setPromos(Array.isArray(ps) ? ps : [])
-      } catch {
-        setPromos([])
-      }
     }catch(err){
       showToast(getErrMsg(err),'error')
     } finally {
@@ -585,7 +624,6 @@ export default function AdminPanel(){
     }
   }
 
-  useEffect(()=>{ getLeads().then(setLeads).catch(()=>{}) }, [])
 
   // Звуковий сигнал на нові замовлення/заявки — два коротких тони через Web Audio API,
   // щоб не тягнути окремий аудіофайл. Браузери блокують звук без жесту користувача,
@@ -1561,7 +1599,7 @@ export default function AdminPanel(){
         </div>
         <div className='bg-white rounded-2xl border shadow-sm overflow-hidden' data-testid='admin-leads-table-card'>
           <div className={`rounded-lg border m-3 ${leadsFull ? '' : 'max-h-[280px] overflow-auto'}`} data-testid='admin-leads-table-scroll'>
-            <table className='min-w-full text-sm' data-testid='admin-leads-table'>
+            <table className='min-w-full text-sm' aria-busy={sectionStatus.leads.loading} data-testid='admin-leads-table'>
               <thead className='bg-gray-50 sticky top-0 z-10'>
                 <tr>
                   <th className='text-center px-3 py-2'>Тип</th>
@@ -1577,6 +1615,9 @@ export default function AdminPanel(){
               </thead>
               <tbody>
                 {(()=>{
+                  if (sectionStatus.leads.loading || sectionStatus.leads.error) {
+                    return <SectionStatusRow section='leads' label='заявок' columns={9} status={sectionStatus.leads} onRetry={() => loadSection('leads')} />
+                  }
                   const list = leads
                     .filter(l=>{
                       const s = (leadSearch||'').trim().toLowerCase()
@@ -3018,7 +3059,7 @@ export default function AdminPanel(){
         {/* Table */}
         <div className='bg-white rounded-2xl border shadow-sm overflow-hidden' data-testid='admin-orders-table-card'>
           <div className={`rounded-lg border m-3 ${ordersFull ? '' : 'max-h-[280px] overflow-auto'}`} data-testid='admin-orders-table-scroll'>
-            <table className='min-w-full text-sm' data-testid='admin-orders-table'>
+            <table className='min-w-full text-sm' aria-busy={sectionStatus.orders.loading} data-testid='admin-orders-table'>
               <thead className='bg-gray-50 sticky top-0 z-10'>
                 <tr>
                   <th className='text-center px-3 py-2'>ID</th>
@@ -3032,6 +3073,9 @@ export default function AdminPanel(){
               </thead>
               <tbody>
                 {(()=>{
+                  if (sectionStatus.orders.loading || sectionStatus.orders.error) {
+                    return <SectionStatusRow section='orders' label='замовлень' columns={7} status={sectionStatus.orders} onRetry={() => loadSection('orders')} />
+                  }
                   const fmtDate = (d)=> new Date(d).toLocaleString('uk-UA', { dateStyle:'short', timeStyle:'short' })
                   const badge = (s)=>{
                     const map = { new:'bg-blue-100 text-blue-800', processing:'bg-amber-100 text-amber-800', shipped:'bg-indigo-100 text-indigo-800', completed:'bg-green-100 text-green-800', cancelled:'bg-red-100 text-red-800' }
@@ -3155,16 +3199,11 @@ export default function AdminPanel(){
           <button
             className='w-10 h-10 inline-flex items-center justify-center border rounded hover:bg-gray-50 active:scale-95'
             onClick={async ()=>{
-              try {
-                const ps = await getPromos()
-                setPromos(Array.isArray(ps) ? ps : [])
-                showToast('Промокоди оновлено', 'success')
-              } catch (err) {
-                showToast(getErrMsg(err), 'error')
-              }
+              if (await loadSection('promos')) showToast('Промокоди оновлено', 'success')
             }}
             title='Оновити'
             aria-label='Оновити'
+            disabled={sectionStatus.promos.loading}
             data-testid='admin-promos-refresh'
           >
             <FiRefreshCcw />
@@ -3173,7 +3212,7 @@ export default function AdminPanel(){
 
         <div className='bg-white rounded-2xl border shadow-sm overflow-hidden' data-testid='admin-promos-card'>
           <div className='rounded-lg border m-3 overflow-auto' data-testid='admin-promos-table-scroll'>
-            <table className='min-w-full text-sm' data-testid='admin-promos-table'>
+            <table className='min-w-full text-sm' aria-busy={sectionStatus.promos.loading} data-testid='admin-promos-table'>
               <thead className='bg-gray-50 sticky top-0 z-10'>
                 <tr>
                   <th className='text-left px-3 py-2'>Активний</th>
@@ -3184,7 +3223,10 @@ export default function AdminPanel(){
                 </tr>
               </thead>
               <tbody>
-                {(Array.isArray(promos) && promos.length ? promos : []).map((p, idx) => (
+                {(sectionStatus.promos.loading || sectionStatus.promos.error) && (
+                  <SectionStatusRow section='promos' label='промокодів' columns={5} status={sectionStatus.promos} onRetry={() => loadSection('promos')} />
+                )}
+                {(!sectionStatus.promos.loading && !sectionStatus.promos.error && Array.isArray(promos) ? promos : []).map((p, idx) => (
                   <tr key={(p?.code || idx) + '__promo'} className='h-12 border-t odd:bg-gray-50/40' data-testid={`admin-promo-${p?.code || idx}`}>
                     <td className='px-3 py-2'>
                       <span className='inline-flex items-center'>
@@ -3199,7 +3241,7 @@ export default function AdminPanel(){
                     <td className='px-3 py-2 text-center'>{p?.oneTime === 'per_phone' ? '1 раз на телефон' : (p?.oneTime || '')}</td>
                   </tr>
                 ))}
-                {(!Array.isArray(promos) || promos.length === 0) && (
+                {!sectionStatus.promos.loading && !sectionStatus.promos.error && (!Array.isArray(promos) || promos.length === 0) && (
                   <tr>
                     <td colSpan='5' className='px-3 py-6 text-center text-gray-500' data-testid='admin-promos-empty'>Немає активних промокодів</td>
                   </tr>

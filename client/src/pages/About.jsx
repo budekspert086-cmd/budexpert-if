@@ -84,16 +84,16 @@ export default function About(){
             <div className='mt-3 text-sm text-gray-700 flex justify-center'>
               <a
                 className='inline-flex items-center justify-center gap-2 underline decoration-dotted hover:text-black'
-                href='tel:+380980095577'
+                href='tel:+380988954949'
                 onClick={() => {
                   try {
                     window.dataLayer = window.dataLayer || []
-                    window.dataLayer.push({ event: 'click_phone', phone_number: '+380980095577', location: 'about' })
+                    window.dataLayer.push({ event: 'click_phone', phone_number: '+380988954949', location: 'about' })
                   } catch {}
                 }}
               >
                 <FiPhone className='w-4 h-4' />
-                <span>+38 (098) 009-55-77</span>
+                <span>+38 (098) 895-49-49</span>
               </a>
             </div>
           </div>

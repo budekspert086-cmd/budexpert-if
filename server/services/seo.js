@@ -15,7 +15,7 @@ export const absoluteUrl = value => {
 };
 export const businessData = () => ({
   '@context': 'https://schema.org', '@type': 'HardwareStore', '@id': `${publicBaseUrl()}/#store`,
-  name: 'БудЕксперт', url: publicBaseUrl(), image: absoluteUrl('/logo.png'), telephone: '+380980095577',
+  name: 'БудЕксперт', url: publicBaseUrl(), image: absoluteUrl('/logo.png'), telephone: '+380988954949',
   address: { '@type': 'PostalAddress', streetAddress: 'вул. Білозіра, 8', addressLocality: 'Івано-Франківськ', addressCountry: 'UA' },
   openingHoursSpecification: [
     { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '19:00' },
@@ -166,7 +166,7 @@ html.app-booting #root > .app-loading { display: flex; min-height: 65vh; align-i
     }
     body += '</nav>';
   }
-  body += '</main><footer>БудЕксперт · вул. Білозіра, 8, Івано-Франківськ · <a href="tel:+380980095577">+380980095577</a></footer>';
+  body += '</main><footer>БудЕксперт · вул. Білозіра, 8, Івано-Франківськ · <a href="tel:+380988954949">+380988954949</a></footer>';
   return template.replace(/<title>[\s\S]*?<\/title>/i, '').replace(/<meta\s+(?:name="(?:description|robots|twitter:(?:title|description|image))"|property="og:(?:title|description|image|type|url)")[^>]*>/gi, '')
     .replace('</head>', head + '</head>').replace('<div id="root"></div>', `<div id="root"><div class="app-loading" role="status" aria-label="Завантаження сторінки"><img src="/logo.png" alt="БудЕксперт" width="120" height="120"><span>Завантаження…</span></div><div data-server-page>${body}</div></div>`)
     .replace(/<script\b/g, `<script nonce="${nonce}"`);

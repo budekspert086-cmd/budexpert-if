@@ -86,15 +86,15 @@ export default function ReturnsPolicy(){
                 Телефон:{' '}
                 <a
                   className='underline decoration-dotted hover:text-black'
-                  href='tel:+380980095577'
+                  href='tel:+380988954949'
                   onClick={() => {
                     try {
                       window.dataLayer = window.dataLayer || []
-                      window.dataLayer.push({ event: 'click_phone', phone_number: '+380980095577', location: 'returns_policy' })
+                      window.dataLayer.push({ event: 'click_phone', phone_number: '+380988954949', location: 'returns_policy' })
                     } catch {}
                   }}
                 >
-                  +38 (098) 009-55-77
+                  +38 (098) 895-49-49
                 </a>
               </p>
               <p>

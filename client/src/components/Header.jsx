@@ -68,7 +68,7 @@ export default function Header() {
   const isServicesPage = location.pathname === '/services';
   const isLgUp = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
   const fmt = new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const SHOP_PHONE = '+380980095577'
+  const SHOP_PHONE = '+380988954949'
   const SHOP_ADDRESS = 'вул. Білозіра 8'
   const SHOP_CITY = 'Івано-Франківськ'
   const SHOP_ADDRESS_FULL = `${SHOP_CITY}, ${SHOP_ADDRESS}`

@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { seoApi, sitemapRouter, pageRouter } from "./routes/seo.js";
 import { backfillProductSlugs } from './services/productSlugs.js';
 import requireAdmin from "./middleware/auth.js";
+import { legacyDomainRedirect } from './middleware/legacyDomainRedirect.js';
 import productsRouter from "./routes/products.js";
 import ordersRouter from "./routes/orders.js";
 import categoryRoutes from "./routes/categories.js";
@@ -39,6 +40,7 @@ if (process.env.TRUST_PROXY_HOPS) {
 }
 // Avoid 304 Not Modified for API JSON responses (axios expects a body)
 app.set('etag', false);
+app.use(legacyDomainRedirect({ destination: publicBaseUrl(), hosts: process.env.LEGACY_REDIRECT_HOSTS }));
 const allowedOriginEnv = process.env.CORS_ORIGIN || `${publicBaseUrl()},http://localhost:5173`;
 const allowedOrigins = allowedOriginEnv.split(",").map(o => o.trim()).filter(Boolean);
 

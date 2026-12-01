@@ -111,16 +111,16 @@ export default function Footer(){
               <li className="flex items-center gap-2">
                 <FiPhone className="text-gray-400" />
                 <a
-                  href="tel:+380980095577"
+                  href="tel:+380988954949"
                   onClick={() => {
                     try {
                       window.dataLayer = window.dataLayer || []
-                      window.dataLayer.push({ event: 'click_phone', phone_number: '+380980095577', location: 'footer' })
+                      window.dataLayer.push({ event: 'click_phone', phone_number: '+380988954949', location: 'footer' })
                     } catch {}
                   }}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  098 009 5577
+                  098 895 4949
                 </a>
               </li>
               <li className="flex items-center gap-2">
